@@ -8,7 +8,7 @@ from users.models import TelegramAccount  # если у вас другое пр
 
 
 def _telegram_token() -> str:
-    return getattr(settings, "TELEGRAM_BOT_TOKEN", "7647322168:AAHC-VSVSS7qxrDCfJD2kaMHbeC9z2-l9R4") or ""
+    return getattr(settings, "TELEGRAM_BOT_TOKEN", "") or ""
 
 
 def _notify_roles():

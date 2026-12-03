@@ -16,6 +16,25 @@ import os
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def _load_env_file(path):
+    """Читает KEY=VALUE из .env. Переменные окружения сервера имеют приоритет."""
+    if not path.exists():
+        return
+    for raw in path.read_text(encoding='utf-8').splitlines():
+        line = raw.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        key = key.strip()
+        if key.startswith('export '):
+            key = key[len('export '):].strip()
+        value = value.strip().strip('"').strip("'")
+        os.environ.setdefault(key, value)
+
+
+_load_env_file(BASE_DIR / '.env')
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
@@ -78,7 +97,6 @@ ADMIN_INDEX_TITLE = "Панель управления"
 
 AUTH_USER_MODEL = 'users.User'
 
-# TELEGRAM_BOT_TOKEN = '8583338642:AAEn5fyWZM4qyMDaRL6tNxJzPzt_CIf-UHY'
 # Планировщик задач для уведомлений
 CELERY_BEAT_SCHEDULE = {
     'send-telegram-notifications': {
@@ -88,7 +106,7 @@ CELERY_BEAT_SCHEDULE = {
 }
 import os
 
-TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "7647322168:AAHC-VSVSS7qxrDCfJD2kaMHbeC9z2-l9R4")
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 
 # ID Telegram-канала для архива документов (например: -1001234567890 или @channelname)
 TELEGRAM_ARCHIVE_CHANNEL_ID = os.getenv("TELEGRAM_ARCHIVE_CHANNEL_ID", "-5143225084")
